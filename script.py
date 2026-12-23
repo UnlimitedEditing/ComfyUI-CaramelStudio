@@ -67,7 +67,7 @@ def chunk(text, limit=220, sentences=2):
 
 
 def _tone(value):
-    value = value.strip().strip("()").strip()
+    value = " ".join(value.replace("_", " ").split()).strip("()").strip()
     low = value.lower()
     return low if low in PRESETS else value.replace("(", "").replace(")", "")
 
@@ -90,7 +90,12 @@ def parse(script, voice="female", tone="normal", numbers=True):
                 continue
             if numbers:
                 text = spell_numbers(text)
-            events += [("say", voice, tone, c) for c in chunk(text)]
+            for c in chunk(text):
+                lead = re.match(r"(?:<p:\d+>\s*)+", c)
+                if lead:  # a pause hint at the start of a line garbles the first words: use real silence
+                    events.append(("silence", sum(int(n) for n in re.findall(r"\d+", lead[0])) / 1000))
+                    c = c[lead.end():]
+                events.append(("say", voice, tone, c))
             continue
         tag = piece.strip()
         m = PAUSE.match(tag.lower())
