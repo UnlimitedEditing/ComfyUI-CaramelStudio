@@ -1,0 +1,4 @@
+pyloudnorm>=0.2.0
+num2words
+tokenizers>=0.20
+safetensors>=0.4.2
